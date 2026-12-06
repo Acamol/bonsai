@@ -16,6 +16,16 @@ kotlin {
                 compileOnly(compose.ui)
                 compileOnly(compose.materialIconsExtended)
             }
+            val desktopTest by getting {
+                dependencies {
+                    implementation(kotlin("test-junit"))
+                    implementation(libs.coroutines.test)
+                    implementation(compose.runtime)
+                    implementation(compose.foundation)
+                    implementation(compose.ui)
+                    implementation(compose.materialIconsExtended)
+                }
+            }
         }
     }
 }

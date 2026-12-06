@@ -28,6 +28,8 @@ public fun <T> TreeScope.Leaf(
             )
         },
         update = {
+            set(content) { this.content = content }
+            set(name) { this.name = name }
             set(isSelected) { this.isSelectedState = isSelected }
             set(setSelected) { this.onToggleSelected = setSelected }
         }
@@ -57,6 +59,8 @@ public fun <T> TreeScope.Branch(
             )
         },
         update = {
+            set(content) { this.content = content }
+            set(name) { this.name = name }
             set(isSelected) { this.isSelectedState = isSelected }
             set(setSelected) { this.onToggleSelected = setSelected }
             set(isExpanded) { this.isExpandedState = isExpanded }
