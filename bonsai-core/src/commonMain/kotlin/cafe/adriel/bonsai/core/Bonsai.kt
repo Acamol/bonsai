@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +34,7 @@ import cafe.adriel.bonsai.core.tree.extension.SelectableTree
 
 public typealias OnNodeClick<T> = ((Node<T>) -> Unit)?
 public typealias NodeIcon<T> = @Composable (Node<T>) -> Painter?
+public typealias NodeColor<T> = @Composable (Node<T>) -> Color
 
 @Immutable
 public data class BonsaiScope<T> internal constructor(
@@ -60,7 +62,14 @@ public data class BonsaiStyle<T>(
     public val nodeExpandedIconColorFilter: ColorFilter? = nodeCollapsedIconColorFilter,
     public val nodeNameStartPadding: Dp = 0.dp,
     public val nodeNameTextStyle: TextStyle = DefaultNodeTextStyle,
-    public val useHorizontalScroll : Boolean = true
+    public val useHorizontalScroll: Boolean = true,
+    public val toggleIconExpandedContentDescription: String? = null,
+    public val toggleIconCollapsedContentDescription: String? = null,
+    public val nodeSpacing: Dp = 1.dp,
+    public val nodeBackgroundColor: NodeColor<T> = { Color.Unspecified },
+    public val nodeOffsetY: @Composable (Node<T>) -> Float = { 0f },
+    public val nodeNameMaxLines: Int = Int.MAX_VALUE,
+    public val nodeNameOverflow: TextOverflow = TextOverflow.Clip,
 ) {
 
     public companion object {
@@ -80,8 +89,9 @@ public fun <T> Bonsai(
     onLongClick: OnNodeClick<T> = tree::toggleSelection,
     style: BonsaiStyle<T> = BonsaiStyle(),
     listState: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
-    val scope = remember(tree) {
+    val scope = remember(tree, style, onClick, onLongClick, onDoubleClick) {
         BonsaiScope(
             expandableManager = tree,
             selectableManager = tree,
@@ -95,6 +105,7 @@ public fun <T> Bonsai(
     with(scope) {
         LazyColumn(
             state = listState,
+            contentPadding = contentPadding,
             modifier = modifier
                 .fillMaxWidth()
                 .run {

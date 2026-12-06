@@ -1,0 +1,25 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Verify core and integration modules
+        run: >-
+          bash gradlew :bonsai-core:ktlintCheck :bonsai-core:detekt
+          :bonsai-core:desktopTest :bonsai-core:assembleDebug
+          :bonsai-file-system:compileKotlinDesktop :bonsai-json:compileKotlinDesktop
