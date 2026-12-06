@@ -1,3 +1,30 @@
+## Maintained fork
+
+This is [Acamol's fork](https://github.com/Acamol/bonsai) of
+[Adriel Cafe's Bonsai](https://github.com/adrielcafe/bonsai), preserving its history and MIT license.
+The core changes originated in Captain qBit and remain usable on Android and Desktop.
+The file-system and JSON modules are retained.
+
+The fork adds refreshed node content, child-composition cleanup, RTL toggle icons, caller-supplied
+accessibility labels, content padding, and row styling/positioning hooks. Existing horizontal
+scrolling remains available. Use `Tree(initiallyExpanded = true)` to open root branches initially;
+set `BonsaiStyle(useHorizontalScroll = false, nodeNameMaxLines = 2,
+nodeNameOverflow = TextOverflow.Ellipsis)` for bounded, full-width rows.
+
+No fork release has been published yet. The dependency coordinates and version examples below
+describe the original upstream releases, not this fork. Captain qBit still uses its local module
+until publishing and CI/F-Droid compatibility have been verified.
+
+To check the core with JDK 17 and an Android SDK configured:
+
+```bash
+bash gradlew :bonsai-core:ktlintCheck :bonsai-core:detekt \
+  :bonsai-core:desktopTest :bonsai-core:assembleDebug \
+  :bonsai-file-system:compileKotlinDesktop :bonsai-json:compileKotlinDesktop
+```
+
+---
+
 [![Maven metadata URL](https://img.shields.io/maven-metadata/v?color=blue&metadataUrl=https://s01.oss.sonatype.org/service/local/repo_groups/public/content/cafe/adriel/bonsai/bonsai-core/maven-metadata.xml&style=for-the-badge)](https://repo.maven.apache.org/maven2/cafe/adriel/bonsai/)
 [![Android API](https://img.shields.io/badge/api-21%2B-brightgreen.svg?style=for-the-badge)](https://android-arsenal.com/api?level=21)
 [![kotlin](https://img.shields.io/github/languages/top/adrielcafe/bonsai.svg?style=for-the-badge&color=blueviolet)](https://kotlinlang.org/)
