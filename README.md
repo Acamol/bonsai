@@ -11,6 +11,11 @@ scrolling remains available. Use `Tree(initiallyExpanded = true)` to open root b
 set `BonsaiStyle(useHorizontalScroll = false, nodeNameMaxLines = 2,
 nodeNameOverflow = TextOverflow.Ellipsis)` for bounded, full-width rows.
 
+For custom rows with weighted content, set `minimumScrollableNodeWidth` to the minimum usable row
+width (excluding indentation). Bonsai then constrains rows to at least the viewport width, widening
+the horizontally scrollable area for deeply nested visible nodes. The default `null` retains the
+original unbounded horizontal scrolling behavior; the option has no effect when scrolling is off.
+
 No fork release has been published yet. The dependency coordinates and version examples below
 describe the original upstream releases, not this fork. Captain qBit still uses its local module
 until publishing and CI/F-Droid compatibility have been verified.
