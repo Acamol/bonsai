@@ -39,7 +39,10 @@ internal fun <T> BonsaiScope<T>.Node(
         modifier = Modifier
             .zIndex(if (offsetY != 0f) 1f else 0f)
             .graphicsLayer { translationY = offsetY }
-            .then(if (style.useHorizontalScroll) Modifier else Modifier.fillMaxWidth())
+            .then(
+                if (style.useHorizontalScroll && style.minimumScrollableNodeWidth == null) Modifier
+                else Modifier.fillMaxWidth()
+            )
             .padding(vertical = style.nodeSpacing)
             .padding(start = node.depth * style.toggleIconSize)
     ) {
@@ -88,7 +91,12 @@ private fun <T> BonsaiScope<T>.NodeContent(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .then(with(rowScope) { if (style.useHorizontalScroll) Modifier else Modifier.weight(1f) })
+            .then(
+                with(rowScope) {
+                    if (style.useHorizontalScroll && style.minimumScrollableNodeWidth == null) Modifier
+                    else Modifier.weight(1f)
+                }
+            )
             .clip(style.nodeShape)
             .run {
                 if (backgroundColor.isSpecified) background(backgroundColor, style.nodeShape)

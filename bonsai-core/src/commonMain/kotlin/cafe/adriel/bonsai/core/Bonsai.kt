@@ -1,8 +1,13 @@
 package cafe.adriel.bonsai.core
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -70,7 +75,20 @@ public data class BonsaiStyle<T>(
     public val nodeOffsetY: @Composable (Node<T>) -> Float = { 0f },
     public val nodeNameMaxLines: Int = Int.MAX_VALUE,
     public val nodeNameOverflow: TextOverflow = TextOverflow.Clip,
+    /**
+     * Minimum width of a row excluding its indentation, or null for unbounded horizontal scrolling.
+     * When set with [useHorizontalScroll], rows are constrained to the viewport or a wider area
+     * needed for the deepest visible node. This allows custom rows to use weighted children.
+     */
+    public val minimumScrollableNodeWidth: Dp? = null,
 ) {
+    init {
+        require(
+            minimumScrollableNodeWidth == null || (
+                minimumScrollableNodeWidth.value.isFinite() && minimumScrollableNodeWidth.value >= 0f
+                )
+        ) { "minimumScrollableNodeWidth must be finite and non-negative" }
+    }
 
     public companion object {
         public val DefaultNodeTextStyle: TextStyle = TextStyle(
@@ -102,25 +120,47 @@ public fun <T> Bonsai(
         )
     }
 
-    with(scope) {
-        LazyColumn(
-            state = listState,
-            contentPadding = contentPadding,
-            modifier = modifier
-                .fillMaxWidth()
-                .run {
-                    if (style.useHorizontalScroll)
-                        horizontalScroll(rememberScrollState())
-                    else
-                        this
+    @Composable
+    fun NodeList(listModifier: Modifier) {
+        with(scope) {
+            LazyColumn(
+                state = listState,
+                contentPadding = contentPadding,
+                modifier = listModifier,
+            ) {
+                items(tree.nodes, { it.key }) { node ->
+                    Node(node)
                 }
-        ) {
-            items(tree.nodes, { it.key }) { node ->
-                Node(node)
             }
         }
     }
+
+    val minimumWidth = style.minimumScrollableNodeWidth
+    if (style.useHorizontalScroll && minimumWidth != null) {
+        BoxWithConstraints(modifier.fillMaxWidth()) {
+            val depth = tree.nodes.maxOfOrNull { it.depth } ?: 0
+            require(maxWidth.value.isFinite()) {
+                "Bounded horizontal scrolling requires a finite viewport width"
+            }
+            val width = boundedTreeWidth(maxWidth, depth, style.toggleIconSize, minimumWidth)
+            Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState())) {
+                NodeList(Modifier.width(width).fillMaxHeight())
+            }
+        }
+    } else {
+        val listModifier = modifier.fillMaxWidth().run {
+            if (style.useHorizontalScroll) horizontalScroll(rememberScrollState()) else this
+        }
+        NodeList(listModifier)
+    }
 }
+
+internal fun boundedTreeWidth(
+    viewportWidth: Dp,
+    maxDepth: Int,
+    indentation: Dp,
+    minimumNodeWidth: Dp,
+): Dp = maxOf(viewportWidth, indentation * maxDepth + minimumNodeWidth)
 
 private fun <T> Tree<T>.onNodeClick(node: Node<T>) {
     clearSelection()
